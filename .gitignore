@@ -1,0 +1,10 @@
+# Build output
+target/
+# IDE files
+.idea/
+*.iml
+.vs/
+# Local database settings (contains the password)
+db.properties
+# Office lock files
+~$*
