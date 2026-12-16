@@ -1,17 +1,21 @@
 package com.xhemaledinbeluli.ui;
 
 import com.xhemaledinbeluli.config.DbConnection;
+import com.xhemaledinbeluli.repository.CustomerRepository;
+import com.xhemaledinbeluli.service.CustomerService;
 import javafx.application.Application;
 import javafx.application.Platform;
 import javafx.scene.Scene;
-import javafx.scene.control.TabPane;
 import javafx.stage.Stage;
 
 import java.sql.Connection;
 import java.sql.SQLException;
 
-/** The main window. Each screen will be one tab. */
+/** Starts the app: tests the database, builds the screens and shows the main window. */
 public class GarageFlowApp extends Application {
+
+    /** The look of the whole app: src/main/resources/style.css */
+    static final String STYLESHEET = GarageFlowApp.class.getResource("/style.css").toExternalForm();
 
     @Override
     public void start(Stage stage) {
@@ -20,12 +24,20 @@ public class GarageFlowApp extends Application {
             return;
         }
 
-        TabPane tabs = new TabPane();
-        tabs.setTabClosingPolicy(TabPane.TabClosingPolicy.UNAVAILABLE);
+        CustomerView customers = new CustomerView(new CustomerService(new CustomerRepository()));
 
+        MainView mainView = new MainView();
+        mainView.addScreen("Customers", "icon-customers", customers, customers::refresh);
+
+        Scene scene = new Scene(mainView, 1240, 720);
+        scene.getStylesheets().add(STYLESHEET);
         stage.setTitle("GarageFlow");
-        stage.setScene(new Scene(tabs, 1000, 600));
+        stage.setMinWidth(1120); // smaller than this, the form does not fit
+        stage.setMinHeight(720);
+        stage.setScene(scene);
         stage.show();
+
+        mainView.openFirstScreen();
     }
 
     /** Opens one connection at startup, so a wrong setting is noticed at once. */

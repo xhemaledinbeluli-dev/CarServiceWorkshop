@@ -59,7 +59,7 @@ Rules for every step:
 **Create**
 - `config/DbConnection`: reads `db.properties` and returns a new connection
 - `ui/Dialogs`: one method for information, one for errors
-- `ui/GarageFlowApp`: extends `Application`, tests the connection, shows a window with an empty `TabPane`
+- `ui/GarageFlowApp`: extends `Application`, tests the connection, shows an empty window (step 2 adds the menu)
 - `Main`: only launches `GarageFlowApp`. It must **not** extend `Application`, or IntelliJ's Run button fails with "JavaFX runtime components are missing"
 
 **Check:** the window opens. Then stop SQL Server and start the app again: you get a clear message, not a crash.
@@ -75,8 +75,11 @@ This step goes through all the layers once. Every later step copies its shape.
 2. `repository/CustomerRepository`: `usp_Customer_Create`, `_Search`, `_GetById`, `_Update`, `_Delete`
 3. `service/Validation`: required and optional text
 4. `service/CustomerService`: required fields, phone and email format
-5. `ui/Tables`: small helper for table columns
-6. `ui/CustomerView`: search box, table, form for new and edit
+5. `resources/style.css`: all the colours and sizes, used by every screen
+6. `ui/MainView`: the menu on the left. Each later step adds its screen with one `addScreen(...)` line in `GarageFlowApp`
+7. `ui/Tables`: small helper for table columns
+8. `ui/CustomerForm`: the panel for new and edit
+9. `ui/CustomerView`: search box, table and status labels
 
 **Watch out**
 - `usp_Customer_Search` does not return the address. Load the customer with `_GetById` before editing, or saving will erase the address.
