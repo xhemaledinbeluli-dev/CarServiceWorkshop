@@ -21,8 +21,8 @@ The project has two phases:
 | Customers: search, add, edit, delete | Done |
 | Vehicles: search, register, edit, delete | Done |
 | Service orders: list of active orders, open a new order | Done |
-| Work and parts on an order | Next |
-| Payments | Planned |
+| Order details: add work and parts, complete the order | Done |
+| Payments | Next |
 | Login, manager screens and reports | Planned |
 
 All the steps are in [PLAN.md](PLAN.md).

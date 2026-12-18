@@ -42,6 +42,11 @@ class MainView extends BorderPane {
         menu.getChildren().add(button);
     }
 
+    /** Shows a screen that has no menu button of its own, for example the details of one order. */
+    void showInside(Node screen) {
+        setCenter(screen);
+    }
+
     void openFirstScreen() {
         ((ToggleButton) menuButtons.getToggles().getFirst()).fire();
     }
