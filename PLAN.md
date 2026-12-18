@@ -147,7 +147,7 @@ This step goes through all the layers once. Every later step copies its shape.
 
 ## Step 6. Payment (UC-03)
 
-**Create:** `model/Payment` · `repository/PaymentRepository` · `service/PaymentService` · `ui/PaymentDialog`
+**Create:** `model/PaymentMethod` · `repository/PaymentRepository` · `service/PaymentService` · `ui/PaymentForm`, opened with **Take payment** on a completed order
 
 **Details:** show labour, parts, total, paid and balance. Enter the amount and the method → `usp_Payment_Record`. If the balance becomes 0, show "Paid in full".
 

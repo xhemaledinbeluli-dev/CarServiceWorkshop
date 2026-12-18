@@ -3,6 +3,7 @@ package com.xhemaledinbeluli.ui;
 import com.xhemaledinbeluli.model.OrderPartLine;
 import com.xhemaledinbeluli.model.OrderServiceLine;
 import com.xhemaledinbeluli.model.ServiceOrderTotal;
+import com.xhemaledinbeluli.service.PaymentService;
 import com.xhemaledinbeluli.service.ServiceOrderService;
 import javafx.geometry.Insets;
 import javafx.scene.control.Button;
@@ -16,15 +17,17 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 
+import java.math.BigDecimal;
 import java.sql.SQLException;
 
-/** One service order with its work, its parts and its totals (FR-05, FR-06). */
+/** One service order with its work, its parts, its totals and its payment (FR-05, FR-06, FR-07). */
 class OrderDetailsView extends BorderPane {
 
     private final ServiceOrderService service;
     private final Runnable onBack;
     private final AddWorkForm workForm;
     private final AddPartForm partForm;
+    private final PaymentForm paymentForm;
 
     private final Label title = new Label();
     private final StatusLabel status = new StatusLabel("Open");
@@ -37,22 +40,28 @@ class OrderDetailsView extends BorderPane {
     private final Label laborTotal = new Label();
     private final Label partsTotal = new Label();
     private final Label total = new Label();
+    private final Label paid = new Label();
+    private final Label balance = new Label();
     private final Button addWork = new Button("+ Add work");
     private final Button addPart = new Button("+ Add part");
     private final Button complete = new Button("Complete order");
+    private final Button pay = new Button("Take payment");
 
     private ServiceOrderTotal order;
 
-    OrderDetailsView(ServiceOrderService service, Runnable onBack) {
+    OrderDetailsView(ServiceOrderService service, PaymentService payments, Runnable onBack) {
         this.service = service;
         this.onBack = onBack;
         this.workForm = new AddWorkForm(service, this::lineAdded, this::closeForm);
         this.partForm = new AddPartForm(service, this::lineAdded, this::closeForm);
+        this.paymentForm = new PaymentForm(payments, this::paymentSaved, this::closeForm);
 
         addWork.setOnAction(event -> openWorkForm());
         addPart.setOnAction(event -> openPartForm());
         complete.getStyleClass().add("primary-button");
         complete.setOnAction(event -> complete());
+        pay.getStyleClass().add("primary-button");
+        pay.setOnAction(event -> openPaymentForm());
         buildTables();
 
         VBox lines = new VBox(
@@ -67,6 +76,7 @@ class OrderDetailsView extends BorderPane {
         Insets space = new Insets(14, 0, 0, 16); // space above the form and between it and the tables
         setMargin(workForm, space);
         setMargin(partForm, space);
+        setMargin(paymentForm, space);
     }
 
     /** Shows one order. */
@@ -93,12 +103,19 @@ class OrderDetailsView extends BorderPane {
         laborTotal.setText("Work: " + Formats.money(order.laborTotal()));
         partsTotal.setText("Parts: " + Formats.money(order.partsTotal()));
         total.setText("Total: " + Formats.money(order.total()));
+        paid.setText("Paid: " + Formats.money(order.paid()));
+        balance.setText("To pay: " + Formats.money(order.balance()));
 
         // a finished order cannot be changed any more (the procedures refuse it too)
         boolean canChange = order.status().equals("Open") || order.status().equals("InProgress");
         Forms.show(addWork, canChange);
         Forms.show(addPart, canChange);
         Forms.show(complete, canChange);
+
+        // only a completed order can be paid
+        Forms.show(pay, order.status().equals("Completed"));
+        Forms.show(paid, !canChange);
+        Forms.show(balance, !canChange);
     }
 
     private HBox buildHeader() {
@@ -108,8 +125,9 @@ class OrderDetailsView extends BorderPane {
         title.setMinWidth(Region.USE_PREF_SIZE);
         status.setMinWidth(Region.USE_PREF_SIZE);
 
-        HBox header = new HBox(back, title, status, notice, space(), complete);
+        HBox header = new HBox(back, title, status, notice, space(), complete, pay);
         complete.setMinWidth(Region.USE_PREF_SIZE);
+        pay.setMinWidth(Region.USE_PREF_SIZE);
         header.getStyleClass().add("header");
         return header;
     }
@@ -125,7 +143,8 @@ class OrderDetailsView extends BorderPane {
 
     private HBox buildTotals() {
         total.getStyleClass().add("total-amount");
-        HBox totals = new HBox(space(), laborTotal, partsTotal, total);
+        balance.getStyleClass().add("total-amount");
+        HBox totals = new HBox(space(), laborTotal, partsTotal, total, paid, balance);
         totals.getStyleClass().add("totals");
         return totals;
     }
@@ -196,6 +215,11 @@ class OrderDetailsView extends BorderPane {
         partForm.open(order.serviceOrderId());
     }
 
+    private void openPaymentForm() {
+        setRight(paymentForm);
+        paymentForm.open(order);
+    }
+
     private void closeForm() {
         setRight(null);
     }
@@ -205,6 +229,19 @@ class OrderDetailsView extends BorderPane {
         try {
             load(order.serviceOrderId());
             notice.show(message);
+        } catch (SQLException | RuntimeException e) {
+            Dialogs.error(e);
+        }
+    }
+
+    /** Called by the form after a payment was saved. */
+    private void paymentSaved(BigDecimal amount) {
+        try {
+            load(order.serviceOrderId());
+            closeForm();
+            notice.show(order.status().equals("Closed")
+                    ? "Paid in full. The order is closed."
+                    : Formats.money(amount) + " was saved. " + Formats.money(order.balance()) + " is still to pay.");
         } catch (SQLException | RuntimeException e) {
             Dialogs.error(e);
         }
