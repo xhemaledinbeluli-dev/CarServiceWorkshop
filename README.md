@@ -1,15 +1,47 @@
 # GarageFlow · Car Service Workshop
 
-**Student:** Xhemaledin Beluli · Software Engineering · Cacttus Education 2026–2027
+This is a school project for the **Software Engineering** subject at Cacttus Education, 2026–2027.
 
-GarageFlow is a system for a small car service workshop. It manages customers, vehicles, service orders, parts and payments.
+**Student:** Xhemaledin Beluli
 
-- **Phase 1:** requirements and the SQL Server database (`docs/` and `db/`)
-- **Phase 2:** a Java desktop application (JavaFX) that uses this database
+GarageFlow is a desktop application for a small car service workshop. It keeps customers, vehicles, service orders, parts and payments in one place, instead of on paper job cards and in Excel.
 
-## How to create the database
+**Built with:** Java 25, JavaFX, Maven and SQL Server (T-SQL)
 
-You need SQL Server 2016 or newer.
+## Progress
+
+The project has two phases:
+
+- **Phase 1 (done):** the requirements document and the SQL Server database
+- **Phase 2 (in progress):** the JavaFX application, built step by step
+
+| Part of the application | Status |
+|---|---|
+| Main window and database connection | Done |
+| Customers: search, add, edit, delete | Done |
+| Vehicles: search, register, edit, delete | Done |
+| Service orders | Next |
+| Work, parts and payments | Planned |
+| Login, manager screens and reports | Planned |
+
+All the steps are in [PLAN.md](PLAN.md).
+
+## Project structure
+
+| Folder or file | What is in it |
+|---|---|
+| `docs/` | The Phase 1 requirements document |
+| `db/` | The SQL scripts: tables, sample data, views and stored procedures |
+| `CarServiceWorkshop/` | The Java application |
+| `PLAN.md` | The build plan for Phase 2 |
+
+The Java code is split into layers: `ui` (screens) → `service` (input checks) → `repository` (database access).
+
+## How to run it
+
+You need SQL Server 2016 or newer and JDK 25.
+
+### 1. Create the database
 
 **Option 1 – SSMS:** open the files in `db/` and run them in this order:
 
@@ -25,7 +57,32 @@ sqlcmd -S localhost -E -C -f 65001 -i db/02_seed.sql
 sqlcmd -S localhost -E -C -f 65001 -i db/03_logic.sql
 ```
 
-`01_schema.sql` can be run again at any time: it deletes and re-creates the database.
+**Warning:** `01_schema.sql` deletes `CarServiceDB` and creates it again, so running it a second time removes all the data you added.
 
 **Note:** the last call in `03_logic.sql` is meant to fail with
 `Not enough stock for "Clutch kit": only 0 left.` It shows that nothing is saved when there is not enough stock.
+
+### 2. Add the connection settings
+
+The application connects over TCP/IP on port 1433. If TCP/IP is off, turn it on in SQL Server Configuration Manager and restart SQL Server.
+
+Create the file `CarServiceWorkshop/src/main/resources/db.properties` with your own user and password:
+
+```properties
+db.url=jdbc:sqlserver://localhost:1433;databaseName=CarServiceDB;encrypt=true;trustServerCertificate=true;loginTimeout=5
+db.user=YOUR_USER
+db.password=YOUR_PASSWORD
+```
+
+This file is in `.gitignore`, so the password is never uploaded.
+
+### 3. Start the application
+
+**IntelliJ IDEA:** open the `CarServiceWorkshop` folder and run `Main.java`.
+
+**Maven:**
+
+```
+cd CarServiceWorkshop
+mvn compile javafx:run
+```
