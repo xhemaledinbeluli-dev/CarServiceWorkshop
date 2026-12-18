@@ -110,11 +110,13 @@ This step goes through all the layers once. Every later step copies its shape.
 
 ## Step 4. Active orders and opening an order (UC-01)
 
-**Create:** `model/ServiceOrder`, `ServiceOrderTotal` · `repository/ServiceOrderRepository` · `service/ServiceOrderService` · `service/CurrentUser` · `ui/ServiceOrderView`, `OpenOrderDialog`
+**Create:** `model/ServiceOrderTotal` · `repository/ServiceOrderRepository` · `service/ServiceOrderService`, `CurrentUser` · `ui/ServiceOrderView`, `OpenOrderForm`, and the shared helpers `Forms`, `Formats`, `StatusCell`
 
 **Details**
 - The list reads `vw_ServiceOrderTotals` where the status is Open, InProgress or Completed.
-- The dialog follows UC-01: enter plate → show car, owner and last mileage → enter mileage, complaint and promised date → `usp_ServiceOrder_Open` → show the order number.
+- It is the first screen, with the earliest promised date on top.
+- The form follows UC-01: enter plate → show car, owner and last mileage → enter mileage, complaint and promised date → `usp_ServiceOrder_Open` → show the order number.
+- Java only checks missing input. The procedure checks the rules, and its message is shown as it is.
 - There is no login yet, so `CurrentUser` always returns employee 2 (Blerta, Advisor). Step 7 replaces only this class.
 
 **Check**

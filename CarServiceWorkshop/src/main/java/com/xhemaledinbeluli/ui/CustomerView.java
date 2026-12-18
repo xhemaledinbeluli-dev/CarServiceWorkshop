@@ -8,7 +8,6 @@ import javafx.geometry.Insets;
 import javafx.scene.control.Button;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.Label;
-import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
@@ -110,7 +109,7 @@ class CustomerView extends BorderPane {
     private void buildTable() {
         TableColumn<Customer, String> status =
                 Tables.column("Status", customer -> customer.isActive() ? "Active" : "Inactive");
-        status.setCellFactory(column -> new StatusCell());
+        status.setCellFactory(column -> new StatusCell<>());
         status.setMinWidth(100);
         status.setMaxWidth(100);
 
@@ -162,21 +161,5 @@ class CustomerView extends BorderPane {
         closeForm();
         refresh();
         notice.show(message);
-    }
-
-    /** Shows the status as a small coloured label. */
-    private static class StatusCell extends TableCell<Customer, String> {
-
-        @Override
-        protected void updateItem(String status, boolean empty) {
-            super.updateItem(status, empty);
-            if (empty || status == null) {
-                setGraphic(null);
-                return;
-            }
-            Label label = new Label(status);
-            label.getStyleClass().addAll("status", "status-" + status.toLowerCase());
-            setGraphic(label);
-        }
     }
 }

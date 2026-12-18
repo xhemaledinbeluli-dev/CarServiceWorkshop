@@ -119,7 +119,7 @@ class VehicleView extends BorderPane {
         fuelColumn = fuel;
         fuel.setMinWidth(80);
         fuel.setMaxWidth(90);
-        TableColumn<Vehicle, String> mileage = Tables.column("Mileage", v -> String.format("%,d km", v.getMileage()));
+        TableColumn<Vehicle, String> mileage = Tables.column("Mileage", v -> Formats.mileage(v.getMileage()));
         mileage.setMinWidth(105);
         mileage.setMaxWidth(120);
         TableColumn<Vehicle, String> owner = Tables.column("Owner", Vehicle::getOwnerName);

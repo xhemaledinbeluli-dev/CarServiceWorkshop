@@ -62,11 +62,11 @@ class CustomerForm extends VBox {
         getStyleClass().addAll("card", "form");
         getChildren().addAll(
                 title,
-                field("First name *", firstName),
-                field("Last name *", lastName),
-                field("Phone *", phone),
-                field("Email", email),
-                field("Address", address),
+                Forms.field("First name *", firstName),
+                Forms.field("Last name *", lastName),
+                Forms.field("Phone *", phone),
+                Forms.field("Email", email),
+                Forms.field("Address", address),
                 active,
                 buttons);
     }
@@ -85,8 +85,8 @@ class CustomerForm extends VBox {
         active.setSelected(customer.isActive());
 
         // these two only make sense for a customer who is already saved
-        show(active, !isNew);
-        show(delete, !isNew);
+        Forms.show(active, !isNew);
+        Forms.show(delete, !isNew);
     }
 
     void focusFirstField() {
@@ -121,19 +121,5 @@ class CustomerForm extends VBox {
         } catch (SQLException | RuntimeException e) {
             Dialogs.error(e);
         }
-    }
-
-    private static VBox field(String text, TextField input) {
-        Label label = new Label(text);
-        label.setLabelFor(input);
-        label.getStyleClass().add("field-label");
-        VBox box = new VBox(label, input);
-        box.getStyleClass().add("field");
-        return box;
-    }
-
-    private static void show(Region node, boolean visible) {
-        node.setVisible(visible);
-        node.setManaged(visible); // a hidden node takes no space
     }
 }

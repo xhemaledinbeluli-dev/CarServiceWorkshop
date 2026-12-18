@@ -59,6 +59,15 @@ public class VehicleService {
         return vehicle;
     }
 
+    public Vehicle findByPlate(String plateNumber) throws SQLException {
+        String plate = Validation.required(plateNumber, "Plate number", 15).toUpperCase(Locale.ROOT);
+        Vehicle vehicle = vehicles.findByPlate(plate);
+        if (vehicle == null) {
+            throw new IllegalArgumentException("Vehicle not found.");
+        }
+        return vehicle;
+    }
+
     public List<Vehicle> search(String text) throws SQLException {
         return vehicles.search(Validation.optional(text, "Search text", 100));
     }
