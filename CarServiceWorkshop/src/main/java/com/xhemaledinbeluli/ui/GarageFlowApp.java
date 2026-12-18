@@ -5,10 +5,12 @@ import com.xhemaledinbeluli.repository.CustomerRepository;
 import com.xhemaledinbeluli.repository.EmployeeRepository;
 import com.xhemaledinbeluli.repository.MakeRepository;
 import com.xhemaledinbeluli.repository.PartRepository;
+import com.xhemaledinbeluli.repository.PaymentRepository;
 import com.xhemaledinbeluli.repository.ServiceOrderRepository;
 import com.xhemaledinbeluli.repository.ServiceTypeRepository;
 import com.xhemaledinbeluli.repository.VehicleRepository;
 import com.xhemaledinbeluli.service.CustomerService;
+import com.xhemaledinbeluli.service.PaymentService;
 import com.xhemaledinbeluli.service.ServiceOrderService;
 import com.xhemaledinbeluli.service.VehicleService;
 import javafx.application.Application;
@@ -36,9 +38,10 @@ public class GarageFlowApp extends Application {
         VehicleService vehicleService = new VehicleService(new VehicleRepository(), new MakeRepository());
         ServiceOrderService orderService = new ServiceOrderService(new ServiceOrderRepository(),
                 new ServiceTypeRepository(), new EmployeeRepository(), new PartRepository());
+        PaymentService paymentService = new PaymentService(new PaymentRepository());
 
         MainView mainView = new MainView();
-        OrderDetailsView orderDetails = new OrderDetailsView(orderService, mainView::openFirstScreen);
+        OrderDetailsView orderDetails = new OrderDetailsView(orderService, paymentService, mainView::openFirstScreen);
         ServiceOrderView orders = new ServiceOrderView(orderService, vehicleService,
                 orderNumber -> openOrder(mainView, orderDetails, orderNumber));
         CustomerView customers = new CustomerView(customerService);

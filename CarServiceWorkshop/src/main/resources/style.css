@@ -280,7 +280,7 @@
 .status-open { -fx-background-color: #e2ecf9; -fx-text-fill: #1f4f8a; }
 .status-in-progress { -fx-background-color: #fdf0d5; -fx-text-fill: #7a4f01; }
 .status-completed { -fx-background-color: #e3f3e8; -fx-text-fill: #1d6336; }
-.status-inactive { -fx-background-color: #e7e9ed; -fx-text-fill: #4d5560; }
+.status-closed, .status-inactive { -fx-background-color: #e7e9ed; -fx-text-fill: #4d5560; }
 
 /* ---------- Message windows ---------- */
 
