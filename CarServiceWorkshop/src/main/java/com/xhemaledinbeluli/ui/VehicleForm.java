@@ -6,7 +6,6 @@ import com.xhemaledinbeluli.model.Vehicle;
 import com.xhemaledinbeluli.model.VehicleModel;
 import com.xhemaledinbeluli.service.CustomerService;
 import com.xhemaledinbeluli.service.VehicleService;
-import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
@@ -98,11 +97,11 @@ class VehicleForm extends VBox {
         getStyleClass().addAll("card", "form");
         getChildren().addAll(
                 title,
-                field("Owner *", owner),
-                row(field("Make *", make), field("Model *", model)),
-                row(field("Plate number *", plate), field("Year *", year)),
-                field("VIN *", vin),
-                row(field("Fuel *", fuel), field("Mileage (km) *", mileage, mileageHint)),
+                Forms.field("Owner *", owner),
+                Forms.row(Forms.field("Make *", make), Forms.field("Model *", model)),
+                Forms.row(Forms.field("Plate number *", plate), Forms.field("Year *", year)),
+                Forms.field("VIN *", vin),
+                Forms.row(Forms.field("Fuel *", fuel), Forms.field("Mileage (km) *", mileage, mileageHint)),
                 buttons);
     }
 
@@ -125,8 +124,8 @@ class VehicleForm extends VBox {
 
         // after registration the mileage only changes through service orders (UC-01)
         mileage.setDisable(!isNew);
-        show(mileageHint, !isNew);
-        show(delete, !isNew);
+        Forms.show(mileageHint, !isNew);
+        Forms.show(delete, !isNew);
     }
 
     void focusFirstField() {
@@ -161,9 +160,9 @@ class VehicleForm extends VBox {
             vehicle.setModelId(model.getValue() == null ? 0 : model.getValue().modelId());
             vehicle.setPlateNumber(plate.getText());
             vehicle.setVin(vin.getText());
-            vehicle.setYear(number(year.getText(), "Year"));
+            vehicle.setYear(Forms.number(year.getText(), "Year"));
             vehicle.setFuelType(fuel.getValue());
-            vehicle.setMileage(number(mileage.getText(), "Mileage"));
+            vehicle.setMileage(Forms.number(mileage.getText(), "Mileage"));
 
             service.save(vehicle);
             onChanged.accept("The vehicle " + vehicle.getPlateNumber() + " was saved.");
@@ -184,21 +183,6 @@ class VehicleForm extends VBox {
         } catch (SQLException | RuntimeException e) {
             Dialogs.error(e);
         }
-    }
-
-    /**
-     * Reads a whole number. Spaces, dots and commas are allowed, so "125 000" works.
-     * An empty field gives -1, so the service reports it in the same order as the other fields.
-     */
-    private static int number(String text, String fieldName) {
-        String digits = text == null ? "" : text.replaceAll("[\\s.,]", "");
-        if (digits.isEmpty()) {
-            return -1;
-        }
-        if (!digits.matches("\\d{1,9}")) {
-            throw new IllegalArgumentException(fieldName + " must be a whole number.");
-        }
-        return Integer.parseInt(digits);
     }
 
     private static <T> T find(List<T> items, java.util.function.Predicate<T> test) {
@@ -223,32 +207,5 @@ class VehicleForm extends VBox {
                 pseudoClassStateChanged(javafx.css.PseudoClass.getPseudoClass("prompt"), nothingChosen);
             }
         });
-    }
-
-    private static VBox field(String text, Node input, Node... below) {
-        Label label = new Label(text);
-        label.setLabelFor(input);
-        label.getStyleClass().add("field-label");
-        VBox box = new VBox(label, input);
-        box.getChildren().addAll(below);
-        box.getStyleClass().add("field");
-        return box;
-    }
-
-    /** Two fields side by side, each taking half of the width. */
-    private static HBox row(VBox left, VBox right) {
-        HBox.setHgrow(left, Priority.ALWAYS);
-        HBox.setHgrow(right, Priority.ALWAYS);
-        left.setPrefWidth(0);
-        right.setPrefWidth(0);
-        HBox row = new HBox(left, right);
-        row.setAlignment(javafx.geometry.Pos.TOP_LEFT);
-        row.getStyleClass().add("field-row");
-        return row;
-    }
-
-    private static void show(Region node, boolean visible) {
-        node.setVisible(visible);
-        node.setManaged(visible); // a hidden node takes no space
     }
 }

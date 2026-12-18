@@ -90,6 +90,17 @@ public class VehicleRepository {
         }
     }
 
+    /** The vehicle with exactly this plate, or null. Fast, because the plate has a unique index (NFR-04). */
+    public Vehicle findByPlate(String plateNumber) throws SQLException {
+        try (Connection connection = DbConnection.getConnection();
+             PreparedStatement query = connection.prepareStatement(SELECT_VEHICLE + " WHERE v.PlateNumber = ?")) {
+            query.setNString(1, plateNumber);
+            try (ResultSet row = query.executeQuery()) {
+                return row.next() ? readVehicle(row) : null;
+            }
+        }
+    }
+
     /** Vehicles whose plate, VIN, make and model, or owner contains the text. An empty text means all. */
     public List<Vehicle> search(String text) throws SQLException {
         String sql = SELECT_VEHICLE + """
