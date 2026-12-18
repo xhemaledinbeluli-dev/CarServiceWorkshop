@@ -2,7 +2,10 @@ package com.xhemaledinbeluli.ui;
 
 import com.xhemaledinbeluli.config.DbConnection;
 import com.xhemaledinbeluli.repository.CustomerRepository;
+import com.xhemaledinbeluli.repository.MakeRepository;
+import com.xhemaledinbeluli.repository.VehicleRepository;
 import com.xhemaledinbeluli.service.CustomerService;
+import com.xhemaledinbeluli.service.VehicleService;
 import javafx.application.Application;
 import javafx.application.Platform;
 import javafx.scene.Scene;
@@ -24,10 +27,15 @@ public class GarageFlowApp extends Application {
             return;
         }
 
-        CustomerView customers = new CustomerView(new CustomerService(new CustomerRepository()));
+        CustomerService customerService = new CustomerService(new CustomerRepository());
+        VehicleService vehicleService = new VehicleService(new VehicleRepository(), new MakeRepository());
+
+        CustomerView customers = new CustomerView(customerService);
+        VehicleView vehicles = new VehicleView(vehicleService, customerService);
 
         MainView mainView = new MainView();
         mainView.addScreen("Customers", "icon-customers", customers, customers::refresh);
+        mainView.addScreen("Vehicles", "icon-vehicles", vehicles, vehicles::refresh);
 
         Scene scene = new Scene(mainView, 1240, 720);
         scene.getStylesheets().add(STYLESHEET);

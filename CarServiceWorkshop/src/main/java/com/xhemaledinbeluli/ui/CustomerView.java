@@ -32,8 +32,7 @@ class CustomerView extends BorderPane {
     private final CheckBox showInactive = new CheckBox("Show inactive");
     private final TableView<Customer> table = new TableView<>();
     private final Label count = new Label();
-    private final Label notice = new Label();
-    private final PauseTransition noticeTime = new PauseTransition(Duration.seconds(5));
+    private final Notice notice = new Notice();
 
     private boolean refreshing; // true while the list is being filled, so no row counts as clicked
 
@@ -76,10 +75,6 @@ class CustomerView extends BorderPane {
     private HBox buildHeader() {
         Label title = new Label("Customers");
         title.getStyleClass().add("screen-title");
-
-        notice.getStyleClass().add("notice");
-        notice.setVisible(false);
-        noticeTime.setOnFinished(event -> notice.setVisible(false));
 
         Button add = new Button("+ New customer");
         add.getStyleClass().add("primary-button");
@@ -166,9 +161,7 @@ class CustomerView extends BorderPane {
     private void customerChanged(String message) {
         closeForm();
         refresh();
-        notice.setText(message);
-        notice.setVisible(true);
-        noticeTime.playFromStart();
+        notice.show(message);
     }
 
     /** Shows the status as a small coloured label. */

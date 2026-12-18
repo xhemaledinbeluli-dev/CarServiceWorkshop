@@ -93,7 +93,7 @@ This step goes through all the layers once. Every later step copies its shape.
 
 ## Step 3. Vehicles (FR-03)
 
-**Create:** `model/Vehicle`, `Make`, `VehicleModel` · `repository/VehicleRepository`, `MakeRepository` · `service/VehicleService` · `ui/VehicleView`
+**Create:** `model/Vehicle`, `Make`, `VehicleModel` · `repository/VehicleRepository`, `MakeRepository` · `service/VehicleService` · `ui/VehicleForm`, `VehicleView`, `Notice` (the green message, now shared by both screens)
 
 **Details**
 - There is no procedure for vehicles, so use a normal `INSERT` with `?`.
@@ -101,6 +101,8 @@ This step goes through all the layers once. Every later step copies its shape.
 - Save the plate and VIN in capital letters. A VIN has 17 characters and never I, O or Q.
 - Fuel is a fixed list: Petrol, Diesel, Hybrid, Electric, LPG.
 - Plate and VIN are unique. Check both first and show a friendly message.
+- The mileage can be typed only for a new vehicle. After that only opening a service order changes it (step 4).
+- A vehicle with service orders is never deleted, because its history must be kept.
 
 **Check:** add a car to Genta Sadiku, who has none. Adding the same plate again is refused.
 
