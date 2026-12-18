@@ -4,7 +4,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
-/** One row of the view dbo.vw_ServiceOrderTotals: an order with its car, its customer and its totals. */
+/** An order with its car, its customer and its totals (the view dbo.vw_ServiceOrderTotals). */
 public record ServiceOrderTotal(
         int serviceOrderId,
         String status,
@@ -14,6 +14,8 @@ public record ServiceOrderTotal(
         String vehicle,
         String customer,
         String phone,
+        int mileageIn,
+        String complaint,
         BigDecimal laborTotal,
         BigDecimal partsTotal,
         BigDecimal total,

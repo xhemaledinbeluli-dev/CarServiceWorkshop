@@ -128,13 +128,14 @@ This step goes through all the layers once. Every later step copies its shape.
 
 ## Step 5. Order details: work and parts (UC-02)
 
-**Create:** `model/OrderServiceLine`, `OrderPartLine`, `Part`, `ServiceType`, `Employee` · `repository/PartRepository`, `ServiceTypeRepository`, `EmployeeRepository` · `ui/OrderDetailsView`
+**Create:** `model/OrderServiceLine`, `OrderPartLine`, `Part`, `ServiceType`, `Employee` · `repository/PartRepository`, `ServiceTypeRepository`, `EmployeeRepository` · `ui/OrderDetailsView`, `AddWorkForm`, `AddPartForm`, `StatusLabel`
 
 **Details**
-- Double-click an order to see its work, its parts and its totals.
+- Click an order (or press Enter on it) to see its work, its parts and its totals.
 - **Add work:** choose service, mechanic and hours → `usp_ServiceOrder_AddService`. An empty price means the catalogue price.
 - **Add part:** enter part number → show name, price and stock → enter quantity → `usp_ServiceOrder_AddPart`.
-- **Complete:** `usp_ServiceOrder_Complete`.
+- The forms stay open after adding, so several services or parts can be added one after another.
+- **Complete:** `usp_ServiceOrder_Complete`. After that the buttons for adding are hidden.
 - Refresh the screen from the database after every action. Do not calculate totals or stock in Java.
 
 **Check**, on the order from step 4

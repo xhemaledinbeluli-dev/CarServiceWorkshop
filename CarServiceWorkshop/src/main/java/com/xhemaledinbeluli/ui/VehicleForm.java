@@ -9,7 +9,6 @@ import com.xhemaledinbeluli.service.VehicleService;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
-import javafx.scene.control.ListCell;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
@@ -74,7 +73,7 @@ class VehicleForm extends VBox {
         mileageHint.setWrapText(true);
         for (ComboBox<?> box : List.of(owner, make, model, fuel)) {
             box.setMaxWidth(Double.MAX_VALUE);
-            showPromptWhenEmpty(box);
+            Forms.showPromptWhenEmpty(box);
         }
 
         Button save = new Button("Save");
@@ -187,25 +186,5 @@ class VehicleForm extends VBox {
 
     private static <T> T find(List<T> items, java.util.function.Predicate<T> test) {
         return items.stream().filter(test).findFirst().orElse(null);
-    }
-
-    /**
-     * JavaFX hides a ComboBox's prompt text after its value was set back to null.
-     * This cell shows the prompt again whenever nothing is chosen.
-     */
-    private static <T> void showPromptWhenEmpty(ComboBox<T> box) {
-        box.setButtonCell(new ListCell<>() {
-            @Override
-            protected void updateItem(T item, boolean empty) {
-                super.updateItem(item, empty);
-                boolean nothingChosen = empty || item == null;
-                if (nothingChosen) {
-                    setText(box.getPromptText());
-                } else {
-                    setText(box.getConverter() == null ? item.toString() : box.getConverter().toString(item));
-                }
-                pseudoClassStateChanged(javafx.css.PseudoClass.getPseudoClass("prompt"), nothingChosen);
-            }
-        });
     }
 }

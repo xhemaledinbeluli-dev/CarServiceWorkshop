@@ -1,11 +1,16 @@
 package com.xhemaledinbeluli.ui;
 
+import javafx.css.PseudoClass;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
+import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
+import javafx.scene.control.ListCell;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
+
+import java.math.BigDecimal;
 
 /** Helpers that every form uses. */
 final class Forms {
@@ -54,5 +59,42 @@ final class Forms {
             throw new IllegalArgumentException(fieldName + " must be a whole number.");
         }
         return Integer.parseInt(digits);
+    }
+
+    /**
+     * Reads a number with decimals. Both "45.50" and "45,50" work. An empty field gives null.
+     * The number must fit the column, for example 8 and 2 digits for DECIMAL(10,2),
+     * so the database never rounds it without telling the user.
+     */
+    static BigDecimal decimal(String text, String fieldName, int wholeDigits, int decimals) {
+        if (text == null || text.isBlank()) {
+            return null;
+        }
+        String number = text.strip().replace(',', '.');
+        if (!number.matches("\\d{1," + wholeDigits + "}(\\.\\d{1," + decimals + "})?")) {
+            String example = decimals == 1 ? "1.5" : "45.50";
+            throw new IllegalArgumentException(fieldName + " must be a number like " + example + ".");
+        }
+        return new BigDecimal(number);
+    }
+
+    /**
+     * JavaFX hides a ComboBox's prompt text after its value was set back to null.
+     * This cell shows the prompt again whenever nothing is chosen.
+     */
+    static <T> void showPromptWhenEmpty(ComboBox<T> box) {
+        box.setButtonCell(new ListCell<>() {
+            @Override
+            protected void updateItem(T item, boolean empty) {
+                super.updateItem(item, empty);
+                boolean nothingChosen = empty || item == null;
+                if (nothingChosen) {
+                    setText(box.getPromptText());
+                } else {
+                    setText(box.getConverter() == null ? item.toString() : box.getConverter().toString(item));
+                }
+                pseudoClassStateChanged(PseudoClass.getPseudoClass("prompt"), nothingChosen);
+            }
+        });
     }
 }

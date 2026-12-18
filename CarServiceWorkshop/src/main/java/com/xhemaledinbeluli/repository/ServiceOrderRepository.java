@@ -1,8 +1,11 @@
 package com.xhemaledinbeluli.repository;
 
 import com.xhemaledinbeluli.config.DbConnection;
+import com.xhemaledinbeluli.model.OrderPartLine;
+import com.xhemaledinbeluli.model.OrderServiceLine;
 import com.xhemaledinbeluli.model.ServiceOrderTotal;
 
+import java.math.BigDecimal;
 import java.sql.CallableStatement;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -16,6 +19,15 @@ import java.util.List;
 
 /** Database access for service orders. The rules and the transactions are in the stored procedures. */
 public class ServiceOrderRepository {
+
+    /** The view has the totals. The mileage and the complaint come from the table itself. */
+    private static final String SELECT_ORDER = """
+            SELECT t.ServiceOrderId, t.[Status], t.OpenedAt, t.PromisedDate, t.PlateNumber, t.Vehicle,
+                   t.Customer, t.Phone, so.MileageIn, so.Complaint,
+                   t.LaborTotal, t.PartsTotal, t.Total, t.Paid, t.Balance
+            FROM dbo.vw_ServiceOrderTotals AS t
+            JOIN dbo.ServiceOrders AS so ON so.ServiceOrderId = t.ServiceOrderId
+            """;
 
     /** Opens an order and returns its number. The procedure also updates the vehicle's mileage. */
     public int open(int vehicleId, int advisorId, int mileage, String complaint, LocalDate promisedDate)
@@ -35,12 +47,9 @@ public class ServiceOrderRepository {
 
     /** The orders of the cars that are still in the workshop. The earliest promised date comes first. */
     public List<ServiceOrderTotal> findActive() throws SQLException {
-        String sql = """
-                SELECT ServiceOrderId, [Status], OpenedAt, PromisedDate, PlateNumber, Vehicle, Customer, Phone,
-                       LaborTotal, PartsTotal, Total, Paid, Balance
-                FROM dbo.vw_ServiceOrderTotals
-                WHERE [Status] IN (N'Open', N'InProgress', N'Completed')
-                ORDER BY PromisedDate, ServiceOrderId
+        String sql = SELECT_ORDER + """
+                WHERE t.[Status] IN (N'Open', N'InProgress', N'Completed')
+                ORDER BY t.PromisedDate, t.ServiceOrderId
                 """;
         try (Connection connection = DbConnection.getConnection();
              PreparedStatement query = connection.prepareStatement(sql);
@@ -50,6 +59,108 @@ public class ServiceOrderRepository {
                 orders.add(readOrder(row));
             }
             return orders;
+        }
+    }
+
+    /** The order, or null if it does not exist. */
+    public ServiceOrderTotal findById(int serviceOrderId) throws SQLException {
+        try (Connection connection = DbConnection.getConnection();
+             PreparedStatement query = connection.prepareStatement(SELECT_ORDER + " WHERE t.ServiceOrderId = ?")) {
+            query.setInt(1, serviceOrderId);
+            try (ResultSet row = query.executeQuery()) {
+                return row.next() ? readOrder(row) : null;
+            }
+        }
+    }
+
+    /** The work on an order. */
+    public List<OrderServiceLine> findServices(int serviceOrderId) throws SQLException {
+        String sql = """
+                SELECT st.Name, e.FirstName + N' ' + e.LastName AS Mechanic, os.LaborHours, os.Price
+                FROM dbo.OrderServices AS os
+                JOIN dbo.ServiceTypes AS st ON st.ServiceTypeId = os.ServiceTypeId
+                JOIN dbo.Employees    AS e  ON e.EmployeeId     = os.MechanicId
+                WHERE os.ServiceOrderId = ?
+                ORDER BY st.Name
+                """;
+        try (Connection connection = DbConnection.getConnection();
+             PreparedStatement query = connection.prepareStatement(sql)) {
+            query.setInt(1, serviceOrderId);
+            try (ResultSet row = query.executeQuery()) {
+                List<OrderServiceLine> lines = new ArrayList<>();
+                while (row.next()) {
+                    lines.add(new OrderServiceLine(
+                            row.getNString("Name"),
+                            row.getNString("Mechanic"),
+                            row.getBigDecimal("LaborHours"),
+                            row.getBigDecimal("Price")));
+                }
+                return lines;
+            }
+        }
+    }
+
+    /** The parts used on an order. */
+    public List<OrderPartLine> findParts(int serviceOrderId) throws SQLException {
+        String sql = """
+                SELECT p.PartNumber, p.Name, op.Quantity, op.UnitPrice, op.Quantity * op.UnitPrice AS LineTotal
+                FROM dbo.OrderParts AS op
+                JOIN dbo.Parts      AS p ON p.PartId = op.PartId
+                WHERE op.ServiceOrderId = ?
+                ORDER BY p.PartNumber
+                """;
+        try (Connection connection = DbConnection.getConnection();
+             PreparedStatement query = connection.prepareStatement(sql)) {
+            query.setInt(1, serviceOrderId);
+            try (ResultSet row = query.executeQuery()) {
+                List<OrderPartLine> lines = new ArrayList<>();
+                while (row.next()) {
+                    lines.add(new OrderPartLine(
+                            row.getNString("PartNumber"),
+                            row.getNString("Name"),
+                            row.getInt("Quantity"),
+                            row.getBigDecimal("UnitPrice"),
+                            row.getBigDecimal("LineTotal")));
+                }
+                return lines;
+            }
+        }
+    }
+
+    /** Adds work to an order. A null price means the catalogue price. */
+    public void addService(int serviceOrderId, int serviceTypeId, int mechanicId, BigDecimal hours, BigDecimal price)
+            throws SQLException {
+        try (Connection connection = DbConnection.getConnection();
+             CallableStatement call = connection.prepareCall("{call dbo.usp_ServiceOrder_AddService(?, ?, ?, ?, ?)}")) {
+            call.setInt(1, serviceOrderId);
+            call.setInt(2, serviceTypeId);
+            call.setInt(3, mechanicId);
+            call.setBigDecimal(4, hours);
+            call.setBigDecimal(5, price);
+            call.execute();
+        }
+    }
+
+    /** Adds a part to an order and lowers the stock. Returns how many are left in stock. */
+    public int addPart(int serviceOrderId, int partId, int quantity) throws SQLException {
+        try (Connection connection = DbConnection.getConnection();
+             CallableStatement call = connection.prepareCall("{call dbo.usp_ServiceOrder_AddPart(?, ?, ?)}")) {
+            call.setInt(1, serviceOrderId);
+            call.setInt(2, partId);
+            call.setInt(3, quantity);
+            try (ResultSet row = call.executeQuery()) {
+                row.next();
+                return row.getInt("StockLeft");
+            }
+        }
+    }
+
+    /** Marks the work as finished. */
+    public void complete(int serviceOrderId) throws SQLException {
+        try (Connection connection = DbConnection.getConnection();
+             CallableStatement call = connection.prepareCall("{call dbo.usp_ServiceOrder_Complete(?)}")) {
+            call.setInt(1, serviceOrderId);
+            call.execute();
         }
     }
 
@@ -63,6 +174,8 @@ public class ServiceOrderRepository {
                 row.getNString("Vehicle"),
                 row.getNString("Customer"),
                 row.getNString("Phone"),
+                row.getInt("MileageIn"),
+                row.getNString("Complaint"),
                 row.getBigDecimal("LaborTotal"),
                 row.getBigDecimal("PartsTotal"),
                 row.getBigDecimal("Total"),

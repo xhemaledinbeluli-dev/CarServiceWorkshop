@@ -17,6 +17,11 @@ final class Formats {
         return String.format(Locale.US, "%,.2f €", amount);
     }
 
+    /** The database saves "InProgress"; the user reads "In progress". */
+    static String status(String status) {
+        return status.equals("InProgress") ? "In progress" : status;
+    }
+
     /** For example "103,400 km". */
     static String mileage(int km) {
         return String.format(Locale.US, "%,d km", km);

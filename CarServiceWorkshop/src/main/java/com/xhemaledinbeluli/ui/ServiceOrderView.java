@@ -7,7 +7,9 @@ import javafx.geometry.Insets;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableRow;
 import javafx.scene.control.TableView;
+import javafx.scene.input.KeyCode;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
@@ -15,12 +17,14 @@ import javafx.scene.layout.Region;
 
 import java.sql.SQLException;
 import java.util.List;
+import java.util.function.IntConsumer;
 
 /** The Service orders screen: the cars that are in the workshop now, and opening a new order (FR-04). */
 class ServiceOrderView extends BorderPane {
 
     private final ServiceOrderService service;
     private final OpenOrderForm form;
+    private final IntConsumer onOpenDetails; // receives the order number
 
     private final TableView<ServiceOrderTotal> table = new TableView<>();
     private final TableColumn<ServiceOrderTotal, String> vehicle = Tables.column("Vehicle", ServiceOrderTotal::vehicle);
@@ -28,8 +32,9 @@ class ServiceOrderView extends BorderPane {
             Tables.column("Total", order -> Formats.money(order.total()));
     private final Label count = new Label();
 
-    ServiceOrderView(ServiceOrderService service, VehicleService vehicles) {
+    ServiceOrderView(ServiceOrderService service, VehicleService vehicles, IntConsumer onOpenDetails) {
         this.service = service;
+        this.onOpenDetails = onOpenDetails;
         this.form = new OpenOrderForm(service, vehicles, this::orderOpened, this::closeForm);
 
         buildTable();
@@ -77,7 +82,7 @@ class ServiceOrderView extends BorderPane {
         TableColumn<ServiceOrderTotal, String> customer = Tables.column("Customer", ServiceOrderTotal::customer);
         customer.setMinWidth(110);
         TableColumn<ServiceOrderTotal, String> status =
-                Tables.column("Status", order -> statusText(order.status()));
+                Tables.column("Status", order -> Formats.status(order.status()));
         status.setCellFactory(column -> new StatusCell<>());
         status.setMinWidth(115);
         status.setMaxWidth(125);
@@ -97,11 +102,24 @@ class ServiceOrderView extends BorderPane {
         table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
         table.setPlaceholder(new Label("There are no cars in the workshop."));
         table.getStyleClass().add("card");
+
+        // a click or Enter on a row opens the order
+        table.setRowFactory(view -> {
+            TableRow<ServiceOrderTotal> row = new TableRow<>();
+            row.setOnMouseClicked(event -> openDetails(row.getItem()));
+            return row;
+        });
+        table.setOnKeyPressed(event -> {
+            if (event.getCode() == KeyCode.ENTER) {
+                openDetails(table.getSelectionModel().getSelectedItem());
+            }
+        });
     }
 
-    /** The database saves "InProgress"; the user reads "In progress". */
-    private static String statusText(String status) {
-        return status.equals("InProgress") ? "In progress" : status;
+    private void openDetails(ServiceOrderTotal order) {
+        if (order != null) { // null: a click on an empty row
+            onOpenDetails.accept(order.serviceOrderId());
+        }
     }
 
     private void openForm() {

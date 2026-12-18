@@ -2,8 +2,11 @@ package com.xhemaledinbeluli.ui;
 
 import com.xhemaledinbeluli.config.DbConnection;
 import com.xhemaledinbeluli.repository.CustomerRepository;
+import com.xhemaledinbeluli.repository.EmployeeRepository;
 import com.xhemaledinbeluli.repository.MakeRepository;
+import com.xhemaledinbeluli.repository.PartRepository;
 import com.xhemaledinbeluli.repository.ServiceOrderRepository;
+import com.xhemaledinbeluli.repository.ServiceTypeRepository;
 import com.xhemaledinbeluli.repository.VehicleRepository;
 import com.xhemaledinbeluli.service.CustomerService;
 import com.xhemaledinbeluli.service.ServiceOrderService;
@@ -31,13 +34,16 @@ public class GarageFlowApp extends Application {
 
         CustomerService customerService = new CustomerService(new CustomerRepository());
         VehicleService vehicleService = new VehicleService(new VehicleRepository(), new MakeRepository());
-        ServiceOrderService orderService = new ServiceOrderService(new ServiceOrderRepository());
+        ServiceOrderService orderService = new ServiceOrderService(new ServiceOrderRepository(),
+                new ServiceTypeRepository(), new EmployeeRepository(), new PartRepository());
 
-        ServiceOrderView orders = new ServiceOrderView(orderService, vehicleService);
+        MainView mainView = new MainView();
+        OrderDetailsView orderDetails = new OrderDetailsView(orderService, mainView::openFirstScreen);
+        ServiceOrderView orders = new ServiceOrderView(orderService, vehicleService,
+                orderNumber -> openOrder(mainView, orderDetails, orderNumber));
         CustomerView customers = new CustomerView(customerService);
         VehicleView vehicles = new VehicleView(vehicleService, customerService);
 
-        MainView mainView = new MainView();
         mainView.addScreen("Service orders", "icon-orders", orders, orders::refresh);
         mainView.addScreen("Customers", "icon-customers", customers, customers::refresh);
         mainView.addScreen("Vehicles", "icon-vehicles", vehicles, vehicles::refresh);
@@ -51,6 +57,15 @@ public class GarageFlowApp extends Application {
         stage.show();
 
         mainView.openFirstScreen();
+    }
+
+    private static void openOrder(MainView mainView, OrderDetailsView orderDetails, int orderNumber) {
+        try {
+            orderDetails.open(orderNumber);
+            mainView.showInside(orderDetails);
+        } catch (SQLException | RuntimeException e) {
+            Dialogs.error(e);
+        }
     }
 
     /** Opens one connection at startup, so a wrong setting is noticed at once. */

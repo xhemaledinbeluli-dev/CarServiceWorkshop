@@ -210,6 +210,15 @@
 .check-box:selected .mark { -fx-background-color: white; }
 .check-box:focus-visible .box { -fx-border-color: -dark; -fx-border-width: 2px; -fx-padding: 3px; }
 
+/* ---------- One order ---------- */
+
+.order-info { -fx-padding: 12px 16px; -fx-spacing: 2px; }
+.sections { -fx-spacing: 8px; }
+.section-header { -fx-alignment: center-left; -fx-padding: 12px 0 0 0; }
+.section-title { -fx-font-size: 17px; -fx-font-weight: bold; }
+.totals { -fx-alignment: center-right; -fx-spacing: 24px; -fx-padding: 12px 4px 0 0; }
+.total-amount { -fx-font-size: 18px; -fx-font-weight: bold; }
+
 /* ---------- Form on the right ---------- */
 
 .form {
@@ -261,6 +270,10 @@
 
 .table-cell { -fx-text-fill: -text; -fx-alignment: center-left; -fx-padding: 0 12px; }
 .table-row-cell:selected .table-cell { -fx-text-fill: -text; -fx-border-color: transparent; }
+
+/* rows that cannot be clicked */
+.read-only-table .table-row-cell:filled { -fx-cursor: default; }
+.read-only-table .table-row-cell:filled:hover, .read-only-table .table-row-cell:filled:selected { -fx-background-color: -card; }
 
 .status { -fx-background-radius: 10px; -fx-padding: 2px 10px; -fx-font-size: 12px; }
 .status-active { -fx-background-color: #e3f3e8; -fx-text-fill: #1d6336; }
