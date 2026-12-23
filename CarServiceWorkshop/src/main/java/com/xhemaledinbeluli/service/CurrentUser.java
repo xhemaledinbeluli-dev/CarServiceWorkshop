@@ -32,7 +32,7 @@ public final class CurrentUser {
         return get().role() == Role.MECHANIC || get().role() == Role.MANAGER;
     }
 
-    /** Stock, catalogue and employees. */
+    /** Stock, catalogue, employees and reports. */
     public static boolean isManager() {
         return get().role() == Role.MANAGER;
     }
