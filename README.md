@@ -6,7 +6,7 @@ This is a school project for the **Software Engineering** subject at Cacttus Edu
 
 GarageFlow is a desktop application for a small car service workshop. It keeps customers, vehicles, service orders, parts and payments in one place, instead of on paper job cards and in Excel.
 
-**Built with:** Java 25, JavaFX, Maven and SQL Server (T-SQL)
+**Built with:** Java 25, JavaFX, Maven, HikariCP and SQL Server (T-SQL)
 
 ## Progress
 

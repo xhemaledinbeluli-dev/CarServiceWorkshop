@@ -57,7 +57,7 @@ Rules for every step:
 ## Step 1. Window and connection
 
 **Create**
-- `config/DbConnection`: reads `db.properties` and returns a new connection
+- `config/DbConnection`: reads `db.properties` and returns a connection. Since step 8 it comes from a connection pool (HikariCP), because opening a new one takes about half a second
 - `ui/Dialogs`: one method for information, one for errors
 - `ui/GarageFlowApp`: extends `Application`, tests the connection, shows an empty window (step 2 adds the menu)
 - `Main`: only launches `GarageFlowApp`. It must **not** extend `Application`, or IntelliJ's Run button fails with "JavaFX runtime components are missing"
