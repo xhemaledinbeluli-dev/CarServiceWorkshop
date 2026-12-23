@@ -258,7 +258,9 @@ class OrderDetailsView extends BorderPane {
             service.complete(order.serviceOrderId());
             load(order.serviceOrderId());
             closeForm();
-            notice.show("The order is completed. The car is ready.");
+            notice.show(order.status().equals("Closed")
+                    ? "The car is ready. Nothing to pay, so the order is closed."
+                    : "The order is completed. The car is ready.");
         } catch (SQLException | RuntimeException e) {
             Dialogs.error(e);
         }

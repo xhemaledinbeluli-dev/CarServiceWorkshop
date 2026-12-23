@@ -439,8 +439,14 @@ BEGIN
     IF NOT EXISTS (SELECT 1 FROM dbo.OrderServices WHERE ServiceOrderId = @ServiceOrderId)
         THROW 50030, N'An order without any service cannot be completed.', 1;
 
+    -- A free order (for example a warranty repair) has nothing to pay, so it is
+    -- closed at once. A payment must be more than 0, so it could never close it.
+    DECLARE @Total DECIMAL(10,2);
+    SELECT @Total = Total FROM dbo.vw_ServiceOrderTotals WHERE ServiceOrderId = @ServiceOrderId;
+
     UPDATE dbo.ServiceOrders
-    SET [Status] = N'Completed', CompletedAt = SYSDATETIME()
+    SET [Status] = CASE WHEN @Total = 0 THEN N'Closed' ELSE N'Completed' END,
+        CompletedAt = SYSDATETIME()
     WHERE ServiceOrderId = @ServiceOrderId;
 
     SELECT ServiceOrderId, Customer, Phone, LaborTotal, PartsTotal, Total

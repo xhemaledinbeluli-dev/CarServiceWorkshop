@@ -204,7 +204,7 @@ public class ServiceOrderRepository {
         }
     }
 
-    /** Marks the work as finished. */
+    /** Marks the work as finished. The procedure closes a free order at once, because there is nothing to pay. */
     public void complete(int serviceOrderId) throws SQLException {
         try (Connection connection = DbConnection.getConnection();
              CallableStatement call = connection.prepareCall("{call dbo.usp_ServiceOrder_Complete(?)}")) {
