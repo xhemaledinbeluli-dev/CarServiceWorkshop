@@ -56,6 +56,12 @@ public class GarageFlowApp extends Application {
         stage.show();
     }
 
+    /** JavaFX calls this when the window is closed. */
+    @Override
+    public void stop() {
+        DbConnection.closePool();
+    }
+
     private void showLogin() {
         scene.setRoot(new LoginView(loginService, this::showMainView));
     }
