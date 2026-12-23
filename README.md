@@ -26,7 +26,9 @@ The project has two phases:
 | Login and roles: Advisor, Mechanic, Manager | Done |
 | Late cars and vehicle history | Done |
 | Manager screens: stock, catalogue, employees | Done |
-| Reports | Next |
+| Reports: work per mechanic, revenue per part | Done |
+| Statistics: key numbers and charts | Done |
+| Automatic tests (JUnit) | Next |
 
 All the steps are in [PLAN.md](PLAN.md).
 

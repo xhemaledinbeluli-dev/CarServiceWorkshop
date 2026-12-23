@@ -9,8 +9,10 @@ import com.xhemaledinbeluli.repository.EmployeeRepository;
 import com.xhemaledinbeluli.repository.MakeRepository;
 import com.xhemaledinbeluli.repository.PartRepository;
 import com.xhemaledinbeluli.repository.PaymentRepository;
+import com.xhemaledinbeluli.repository.ReportRepository;
 import com.xhemaledinbeluli.repository.ServiceOrderRepository;
 import com.xhemaledinbeluli.repository.ServiceTypeRepository;
+import com.xhemaledinbeluli.repository.StatisticsRepository;
 import com.xhemaledinbeluli.repository.VehicleRepository;
 import com.xhemaledinbeluli.service.CurrentUser;
 import com.xhemaledinbeluli.service.CustomerService;
@@ -18,8 +20,10 @@ import com.xhemaledinbeluli.service.EmployeeService;
 import com.xhemaledinbeluli.service.LoginService;
 import com.xhemaledinbeluli.service.PartService;
 import com.xhemaledinbeluli.service.PaymentService;
+import com.xhemaledinbeluli.service.ReportService;
 import com.xhemaledinbeluli.service.ServiceOrderService;
 import com.xhemaledinbeluli.service.ServiceTypeService;
+import com.xhemaledinbeluli.service.StatisticsService;
 import com.xhemaledinbeluli.service.VehicleService;
 import javafx.application.Application;
 import javafx.application.Platform;
@@ -50,6 +54,8 @@ public class GarageFlowApp extends Application {
     private final PartService partService = new PartService(parts);
     private final ServiceTypeService serviceTypeService = new ServiceTypeService(serviceTypes);
     private final EmployeeService employeeService = new EmployeeService(employees);
+    private final ReportService reportService = new ReportService(new ReportRepository());
+    private final StatisticsService statisticsService = new StatisticsService(new StatisticsRepository());
 
     private final Scene scene = new Scene(new Region(), 1240, 720);
 
@@ -108,7 +114,7 @@ public class GarageFlowApp extends Application {
         mainView.openFirstScreen();
     }
 
-    /** The stock, the catalogue and the employees (FR-10, FR-11). */
+    /** The stock, the catalogue, the employees, the reports and the statistics (FR-10, FR-11, FR-12). */
     private void addManagerScreens(MainView mainView) {
         ManagerView<Part> stock = new ManagerView<>("Parts", "+ New part", "Low stock only",
                 partService::findAll, new PartForm(partService));
@@ -137,6 +143,12 @@ public class GarageFlowApp extends Application {
         staff.addColumnHiddenWithForm(Tables.column("Phone", StaffMember::phone), 135);
         staff.addColumn(activeColumn(StaffMember::active), 100);
         mainView.addScreen("Employees", "icon-employees", staff, staff::refresh);
+
+        ReportView reports = new ReportView(reportService);
+        mainView.addScreen("Reports", "icon-reports", reports, reports::refresh);
+
+        StatisticsView statistics = new StatisticsView(statisticsService);
+        mainView.addScreen("Statistics", "icon-statistics", statistics, statistics::refresh);
     }
 
     private static <R> TableColumn<R, String> activeColumn(Predicate<R> isActive) {

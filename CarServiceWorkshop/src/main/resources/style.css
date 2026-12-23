@@ -113,6 +113,12 @@
     -fx-shape: "M5.5 7 A3 3 0 1 0 5.5 1 A3 3 0 1 0 5.5 7 Z M0 15 C0 10.5 2.5 9 5.5 9 C8.5 9 11 10.5 11 15 Z M11.5 7 A2.5 2.5 0 1 0 11.5 2 A2.5 2.5 0 1 0 11.5 7 Z M12.5 15 H16 C16 11 14.2 9 11.5 9 C12.3 10.5 12.5 12.5 12.5 15 Z";
 }
 
+/* page with lines */
+.icon-reports { -fx-shape: "M2 0 H14 V16 H2 Z M4.5 4 V5.6 H11.5 V4 Z M4.5 7.5 V9.1 H11.5 V7.5 Z M4.5 11 V12.6 H9 V11 Z"; }
+
+/* bar chart */
+.icon-statistics { -fx-shape: "M1 9 H4.5 V16 H1 Z M6.2 5 H9.7 V16 H6.2 Z M11.5 0 H15 V16 H11.5 Z"; }
+
 /* ---------- Every screen ---------- */
 
 .screen { -fx-padding: 24px; }
@@ -251,6 +257,22 @@
 .visits { -fx-spacing: 10px; -fx-padding: 14px 0 0 0; }
 .visit-header { -fx-alignment: center-left; -fx-spacing: 12px; -fx-padding: 0 0 4px 0; }
 .page-scroll, .page-scroll .viewport { -fx-background-color: transparent; -fx-padding: 0; }
+
+/* ---------- Statistics ---------- */
+
+.tiles { -fx-spacing: 14px; -fx-padding: 0 0 14px 0; }
+.tile { -fx-padding: 14px 16px; -fx-spacing: 4px; }
+.tile-number { -fx-font-size: 24px; -fx-font-weight: bold; }
+
+.chart { -fx-padding: 8px 0 0 0; }
+.chart-plot-background { -fx-background-color: transparent; }
+.chart .axis { -fx-tick-label-fill: -text-soft; -fx-tick-label-font-size: 12px; }
+.chart .axis .axis-tick-mark { -fx-stroke: transparent; }
+.chart-bar { -fx-background-color: #2a78d6; -fx-background-insets: 0; }
+.chart-bar:hover { -fx-background-color: #1f5fae; }
+.bars-up .chart-bar { -fx-background-radius: 4px 4px 0 0; }
+.bars-right .chart-bar { -fx-background-radius: 0 4px 4px 0; }
+.bar-value { -fx-font-size: 12px; -fx-text-fill: -text; }
 
 /* ---------- Form on the right ---------- */
 

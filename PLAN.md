@@ -220,12 +220,16 @@ The hashes in `02_seed.sql` are random, so nobody can log in yet.
 
 ## Step 10. Reports (FR-12)
 
+**Create:** `ui/ReportView` · `service/ReportService` · `repository/ReportRepository` · `model/MechanicReportRow`, `PartReportRow`
+
 - Hours and labour per mechanic: query **R2**, without the `HAVING` line, so every mechanic with work is listed.
 - Revenue per part: query **R4**.
 
+**Extra (not in the requirements): Statistics.** `ui/StatisticsView` · `service/StatisticsService` · `repository/StatisticsRepository`: received this month, still to pay, average finished order, cars in the workshop, money per month and the most requested services.
+
 **Check:** the numbers match the same queries in SSMS.
 
-**Commit:** "Add mechanic and parts reports"
+**Commit:** "Add reports and statistics"
 
 ## Step 11. JUnit tests
 
