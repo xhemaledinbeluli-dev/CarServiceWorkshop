@@ -21,9 +21,10 @@ public class PaymentService {
      * and not higher than the open balance.
      */
     public void record(int serviceOrderId, BigDecimal amount, PaymentMethod method) throws SQLException {
+        CurrentUser.checkCanServeCustomers();
         if (method == null) {
             throw new IllegalArgumentException("Choose the payment method.");
         }
-        repository.record(serviceOrderId, amount, method, CurrentUser.getEmployeeId());
+        repository.record(serviceOrderId, amount, method, CurrentUser.get().employeeId());
     }
 }

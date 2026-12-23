@@ -1,6 +1,7 @@
 package com.xhemaledinbeluli.ui;
 
 import com.xhemaledinbeluli.model.ServiceOrderTotal;
+import com.xhemaledinbeluli.service.CurrentUser;
 import com.xhemaledinbeluli.service.ServiceOrderService;
 import com.xhemaledinbeluli.service.VehicleService;
 import javafx.geometry.Insets;
@@ -64,6 +65,7 @@ class ServiceOrderView extends BorderPane {
         Button add = new Button("+ Open order");
         add.getStyleClass().add("primary-button");
         add.setOnAction(event -> openForm());
+        Forms.show(add, CurrentUser.canServeCustomers());
 
         Region space = new Region();
         HBox.setHgrow(space, Priority.ALWAYS);

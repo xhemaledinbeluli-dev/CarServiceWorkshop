@@ -1,27 +1,42 @@
 package com.xhemaledinbeluli.ui;
 
+import com.xhemaledinbeluli.model.Employee;
 import javafx.scene.Node;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ToggleButton;
 import javafx.scene.control.ToggleGroup;
 import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 
-/** The main layout: the menu on the left and the open screen in the middle. */
+/** The main layout: the menu with the logged-in user on the left, and the open screen in the middle. */
 class MainView extends BorderPane {
 
     private final VBox menu = new VBox();
+    private final VBox screens = new VBox(); // the menu buttons
     private final ToggleGroup menuButtons = new ToggleGroup();
 
-    MainView() {
+    MainView(Employee user, Runnable onLogOut) {
         Label name = new Label("GarageFlow");
         name.getStyleClass().add("app-name");
         Label subtitle = new Label("Car Service Workshop");
         subtitle.getStyleClass().add("app-subtitle");
 
+        Label userName = new Label(user.toString());
+        userName.getStyleClass().add("user-name");
+        Label role = new Label(user.role().toString());
+        role.getStyleClass().add("user-role");
+        Button logOut = new Button("Log out");
+        logOut.getStyleClass().add("log-out-button");
+        logOut.setMaxWidth(Double.MAX_VALUE);
+        logOut.setOnAction(event -> onLogOut.run());
+
+        screens.getStyleClass().add("menu-screens");
+        VBox.setVgrow(screens, Priority.ALWAYS); // pushes the user to the bottom
         menu.getStyleClass().add("menu");
-        menu.getChildren().addAll(name, subtitle);
+        menu.getChildren().addAll(name, subtitle, screens, userName, role, logOut);
         setLeft(menu);
     }
 
@@ -39,7 +54,7 @@ class MainView extends BorderPane {
             setCenter(screen);
             onOpen.run();
         });
-        menu.getChildren().add(button);
+        screens.getChildren().add(button);
     }
 
     /** Shows a screen that has no menu button of its own, for example the details of one order. */

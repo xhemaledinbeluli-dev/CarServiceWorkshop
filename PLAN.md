@@ -8,7 +8,7 @@ Build one step at a time. Each step ends with an app that runs, a check you can 
 | 1 | Empty window that connects to the database | – |
 | 2 | Customers | FR-01, FR-02 |
 | 3 | Vehicles | FR-03 |
-| 4 | Active orders, open an order | FR-04, UC-01 |
+| 4 | Active orders, open an order | FR-04, UC-01 |x    x   
 | 5 | Order details: work and parts | FR-05, FR-06, UC-02 |
 | 6 | Payment | FR-07, UC-03 |
 | | **MVP finished** | |
@@ -167,18 +167,21 @@ The hashes in `02_seed.sql` are random, so nobody can log in yet.
 **Create**
 - `service/PasswordHasher`: PBKDF2 with a random salt. It is part of Java, so no library is needed. Save iterations, salt and hash together in `PasswordHash`
 - `SetPassword`: a small class with its own `main` that asks for an email and a password and saves the hash
+- `service/LoginService`, `model/Role` and `model/LoginAccount`
 - `ui/LoginView`, and `CurrentUser` now holds the employee who logged in
+- The menu shows the name and the role, with **Log out**
 
 **Who sees what**
 
 | | Advisor | Mechanic | Manager |
 |---|---|---|---|
-| Customers, vehicles, open order, payment | yes | no | yes |
+| Customers, vehicles, open and complete an order, payment | yes | no | yes |
 | Active orders | yes | yes | yes |
 | Add work and parts | no | yes | yes |
 | Stock, catalogue, employees, reports | no | no | yes |
 
 **Watch out**
+- Hiding a button is not enough: the services check the role too.
 - Use the same message for a wrong email and a wrong password.
 - Inactive employees cannot log in.
 - Running `02_seed.sql` again removes the passwords, so run `SetPassword` again after it.
