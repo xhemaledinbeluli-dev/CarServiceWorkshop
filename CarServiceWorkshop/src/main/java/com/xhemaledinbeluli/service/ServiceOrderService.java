@@ -6,6 +6,7 @@ import com.xhemaledinbeluli.model.OrderServiceLine;
 import com.xhemaledinbeluli.model.Part;
 import com.xhemaledinbeluli.model.ServiceOrderTotal;
 import com.xhemaledinbeluli.model.ServiceType;
+import com.xhemaledinbeluli.model.Visit;
 import com.xhemaledinbeluli.repository.EmployeeRepository;
 import com.xhemaledinbeluli.repository.PartRepository;
 import com.xhemaledinbeluli.repository.ServiceOrderRepository;
@@ -17,7 +18,7 @@ import java.time.LocalDate;
 import java.util.List;
 
 /**
- * Service orders, their work and their parts (FR-04, FR-05, FR-06).
+ * Service orders, their work and their parts (FR-04, FR-05, FR-06, FR-08, FR-09).
  * Only the role and missing input are checked here. The stored procedures check the rules,
  * for example the status of the order, the stock and the mileage.
  */
@@ -51,6 +52,16 @@ public class ServiceOrderService {
 
     public List<ServiceOrderTotal> findActive() throws SQLException {
         return orders.findActive();
+    }
+
+    /** The cars that should be finished already (FR-08). */
+    public List<ServiceOrderTotal> findLate() throws SQLException {
+        return orders.findLate();
+    }
+
+    /** Every visit of a vehicle with its work and its parts (FR-09). */
+    public List<Visit> findHistory(int vehicleId) throws SQLException {
+        return orders.findHistory(vehicleId);
     }
 
     public ServiceOrderTotal findById(int serviceOrderId) throws SQLException {

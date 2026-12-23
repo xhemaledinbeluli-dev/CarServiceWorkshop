@@ -78,6 +78,8 @@ public class GarageFlowApp extends Application {
             VehicleView vehicles = new VehicleView(vehicleService, customerService);
             mainView.addScreen("Customers", "icon-customers", customers, customers::refresh);
             mainView.addScreen("Vehicles", "icon-vehicles", vehicles, vehicles::refresh);
+            VehicleHistoryView history = new VehicleHistoryView(vehicleService, orderService);
+            mainView.addScreen("Vehicle history", "icon-history", history, history::refresh);
         }
 
         scene.setRoot(mainView);
