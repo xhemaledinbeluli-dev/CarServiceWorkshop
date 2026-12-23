@@ -28,7 +28,7 @@ The project has two phases:
 | Manager screens: stock, catalogue, employees | Done |
 | Reports: work per mechanic, revenue per part | Done |
 | Statistics: key numbers and charts | Done |
-| Automatic tests (JUnit) | Next |
+| Automatic tests (JUnit) | Planned |
 
 All the steps are in [PLAN.md](PLAN.md).
 

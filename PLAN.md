@@ -135,7 +135,7 @@ This step goes through all the layers once. Every later step copies its shape.
 - **Add work:** choose service, mechanic and hours → `usp_ServiceOrder_AddService`. An empty price means the catalogue price.
 - **Add part:** enter part number → show name, price and stock → enter quantity → `usp_ServiceOrder_AddPart`.
 - The forms stay open after adding, so several services or parts can be added one after another.
-- **Complete:** `usp_ServiceOrder_Complete`. After that the buttons for adding are hidden.
+- **Complete:** `usp_ServiceOrder_Complete`. An order with a total of 0 € is closed at once, because there is nothing to pay. After that the buttons for adding are hidden.
 - Refresh the screen from the database after every action. Do not calculate totals or stock in Java.
 
 **Check**, on the order from step 4
