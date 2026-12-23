@@ -192,10 +192,13 @@ The hashes in `02_seed.sql` are random, so nobody can log in yet.
 
 ## Step 8. Late cars and vehicle history (FR-08, FR-09)
 
-- **Late cars:** a "Late only" filter on the order list, with the phone and the days late. Copy query **R5** from `03_logic.sql`.
-- **History:** enter a plate → every order of that car, with its work and parts.
+**Create:** `model/Visit` · `ui/VehicleHistoryView`. The late filter is in `ui/ServiceOrderView`.
 
-**Check:** order 10 is late. `02-118-CD` shows orders 2 and 12.
+- **Late cars:** a "Late only" filter on the order list, with the phone and the days late. Copy query **R5** from `03_logic.sql`.
+- **History:** enter a plate → every order of that car, with its work and parts. Advisor and Manager only.
+- Load the whole history over one connection: opening a connection takes about half a second, a query only a few milliseconds.
+
+**Check** (with fresh sample data)**:** order 10 is late. `02-118-CD` shows orders 2 and 12.
 
 **Commit:** "Add late cars and vehicle history"
 

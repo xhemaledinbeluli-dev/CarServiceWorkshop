@@ -24,8 +24,9 @@ The project has two phases:
 | Order details: add work and parts, complete the order | Done |
 | Payments: full or partial, close a paid order | Done |
 | Login and roles: Advisor, Mechanic, Manager | Done |
-| Late cars and vehicle history | Next |
-| Manager screens and reports | Planned |
+| Late cars and vehicle history | Done |
+| Manager screens: stock, catalogue, employees | Next |
+| Reports | Planned |
 
 All the steps are in [PLAN.md](PLAN.md).
 
