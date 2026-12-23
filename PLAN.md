@@ -2,22 +2,24 @@
 
 Build one step at a time. Each step ends with an app that runs, a check you can do by hand, and a commit. Do not start a step before the previous check passes.
 
-| Step | What you build | Requirements |
-|---|---|---|
-| 0 | Database connection settings | NFR-06 |
-| 1 | Empty window that connects to the database | – |
-| 2 | Customers | FR-01, FR-02 |
-| 3 | Vehicles | FR-03 |
-| 4 | Active orders, open an order | FR-04, UC-01 |x    x   
-| 5 | Order details: work and parts | FR-05, FR-06, UC-02 |
-| 6 | Payment | FR-07, UC-03 |
-| | **MVP finished** | |
-| 7 | Login and roles | NFR-03 |
-| 8 | Late cars and vehicle history | FR-08, FR-09 |
-| 9 | Manager screens | FR-10, FR-11 |
-| 10 | Reports | FR-12 |
-| 11 | JUnit tests | US-01 to US-03 |
-| 12 | Final check and defense | all |
+| Step | What you build | Requirements | Status |
+|---|---|---|---|
+| 0 | Database connection settings | NFR-06 | Done |
+| 1 | Empty window that connects to the database | – | Done |
+| 2 | Customers | FR-01, FR-02 | Done |
+| 3 | Vehicles | FR-03 | Done |
+| 4 | Active orders, open an order | FR-04, UC-01 | Done |
+| 5 | Order details: work and parts | FR-05, FR-06, UC-02 | Done |
+| 6 | Payment | FR-07, UC-03 | Done |
+| | **MVP finished** | | **Done** |
+| 7 | Login and roles | NFR-03 | Done |
+| 8 | Late cars and vehicle history | FR-08, FR-09 | Done |
+| 9 | Manager screens | FR-10, FR-11 | Done |
+| 10 | Reports | FR-12 | Done |
+| 11 | JUnit tests | US-01 to US-03 | Another day |
+| 12 | Final check and defense | all | Another day |
+
+**Left for another day:** step 11 (JUnit is not covered in class yet), step 12, and cancelling an order (see "Not in the plan"). The app works without them.
 
 ## How the code is organised
 
@@ -231,7 +233,9 @@ The hashes in `02_seed.sql` are random, so nobody can log in yet.
 
 **Commit:** "Add reports and statistics"
 
-## Step 11. JUnit tests
+## Step 11. JUnit tests (another day)
+
+**Waits until** JUnit is covered in class.
 
 Add JUnit 5 and the Surefire plugin to `pom.xml`. Put the tests in `src/test/java`.
 
@@ -242,7 +246,7 @@ Add JUnit 5 and the Surefire plugin to `pom.xml`. Put the tests in `src/test/jav
 
 **Commit:** "Add tests for the user stories"
 
-## Step 12. Final check and defense
+## Step 12. Final check and defense (another day)
 
 - [ ] Rebuild the database and go through UC-01, UC-02 and UC-03 in the app
 - [ ] Type wrong values in every form: you always get a message, never a crash
@@ -252,4 +256,4 @@ Add JUnit 5 and the Surefire plugin to `pom.xml`. Put the tests in `src/test/jav
 
 ## Not in the plan
 
-**Cancelling an order.** The status `Cancelled` exists, but no requirement asks for it and there is no procedure. If you want it, write a procedure that also puts the used parts back in stock.
+**Cancelling an order (another day).** The status `Cancelled` exists, but no requirement asks for it and there is no procedure. If you want it, write a procedure that also puts the used parts back in stock.
