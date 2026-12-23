@@ -23,7 +23,8 @@ The project has two phases:
 | Service orders: list of active orders, open a new order | Done |
 | Order details: add work and parts, complete the order | Done |
 | Payments: full or partial, close a paid order | Done |
-| Login and roles | Next |
+| Login and roles: Advisor, Mechanic, Manager | Done |
+| Late cars and vehicle history | Next |
 | Manager screens and reports | Planned |
 
 All the steps are in [PLAN.md](PLAN.md).
@@ -78,7 +79,19 @@ db.password=YOUR_PASSWORD
 
 This file is in `.gitignore`, so the password is never uploaded.
 
-### 3. Start the application
+### 3. Set the passwords
+
+The sample employees have no passwords yet, so nobody can log in. Run `SetPassword.java` in IntelliJ IDEA and enter an email and a new password (at least 8 characters) for each employee you want to use, for example:
+
+| Email | Role |
+|---|---|
+| `agron.lleshi@example.com` | Manager |
+| `blerta.hasani@example.com` | Advisor |
+| `valon.rama@example.com` | Mechanic |
+
+Only a hash of the password is saved. If you run `02_seed.sql` again, set the passwords again.
+
+### 4. Start the application
 
 **IntelliJ IDEA:** open the `CarServiceWorkshop` folder and run `Main.java`.
 

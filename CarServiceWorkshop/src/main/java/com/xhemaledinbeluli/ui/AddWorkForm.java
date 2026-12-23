@@ -1,7 +1,9 @@
 package com.xhemaledinbeluli.ui;
 
 import com.xhemaledinbeluli.model.Employee;
+import com.xhemaledinbeluli.model.Role;
 import com.xhemaledinbeluli.model.ServiceType;
+import com.xhemaledinbeluli.service.CurrentUser;
 import com.xhemaledinbeluli.service.ServiceOrderService;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
@@ -67,7 +69,8 @@ class AddWorkForm extends VBox {
         this.serviceOrderId = serviceOrderId;
         type.getItems().setAll(service.findServiceTypes());
         mechanic.getItems().setAll(service.findMechanics());
-        mechanic.setValue(null);
+        Employee user = CurrentUser.get();
+        mechanic.setValue(user.role() == Role.MECHANIC ? user : null); // mostly the mechanic's own work
         clear();
     }
 

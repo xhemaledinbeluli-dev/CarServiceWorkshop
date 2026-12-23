@@ -3,6 +3,7 @@ package com.xhemaledinbeluli.ui;
 import com.xhemaledinbeluli.model.OrderPartLine;
 import com.xhemaledinbeluli.model.OrderServiceLine;
 import com.xhemaledinbeluli.model.ServiceOrderTotal;
+import com.xhemaledinbeluli.service.CurrentUser;
 import com.xhemaledinbeluli.service.PaymentService;
 import com.xhemaledinbeluli.service.ServiceOrderService;
 import javafx.geometry.Insets;
@@ -106,14 +107,14 @@ class OrderDetailsView extends BorderPane {
         paid.setText("Paid: " + Formats.money(order.paid()));
         balance.setText("To pay: " + Formats.money(order.balance()));
 
-        // a finished order cannot be changed any more (the procedures refuse it too)
+        // the buttons depend on the status and the role (the services and the procedures check them too)
         boolean canChange = order.status().equals("Open") || order.status().equals("InProgress");
-        Forms.show(addWork, canChange);
-        Forms.show(addPart, canChange);
-        Forms.show(complete, canChange);
+        Forms.show(addWork, canChange && CurrentUser.canRepairCars());
+        Forms.show(addPart, canChange && CurrentUser.canRepairCars());
+        Forms.show(complete, canChange && CurrentUser.canServeCustomers());
 
         // only a completed order can be paid
-        Forms.show(pay, order.status().equals("Completed"));
+        Forms.show(pay, order.status().equals("Completed") && CurrentUser.canServeCustomers());
         Forms.show(paid, !canChange);
         Forms.show(balance, !canChange);
     }

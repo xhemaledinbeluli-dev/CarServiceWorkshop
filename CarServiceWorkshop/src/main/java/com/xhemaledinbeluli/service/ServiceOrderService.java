@@ -18,7 +18,7 @@ import java.util.List;
 
 /**
  * Service orders, their work and their parts (FR-04, FR-05, FR-06).
- * Only missing input is checked here. The stored procedures check the rules,
+ * Only the role and missing input are checked here. The stored procedures check the rules,
  * for example the status of the order, the stock and the mileage.
  */
 public class ServiceOrderService {
@@ -38,6 +38,7 @@ public class ServiceOrderService {
 
     /** Opens an order and returns its number (UC-01). */
     public int open(int vehicleId, int mileage, String complaint, LocalDate promisedDate) throws SQLException {
+        CurrentUser.checkCanServeCustomers();
         if (mileage < 0) {
             throw new IllegalArgumentException("Enter the current mileage.");
         }
@@ -45,7 +46,7 @@ public class ServiceOrderService {
             throw new IllegalArgumentException("Choose the promised date.");
         }
         String text = Validation.optional(complaint, "Complaint", 500);
-        return orders.open(vehicleId, CurrentUser.getEmployeeId(), mileage, text, promisedDate);
+        return orders.open(vehicleId, CurrentUser.get().employeeId(), mileage, text, promisedDate);
     }
 
     public List<ServiceOrderTotal> findActive() throws SQLException {
@@ -87,6 +88,7 @@ public class ServiceOrderService {
     /** Adds work to an order. A null price means the catalogue price. */
     public void addService(int serviceOrderId, ServiceType type, Employee mechanic, BigDecimal hours, BigDecimal price)
             throws SQLException {
+        CurrentUser.checkCanRepairCars();
         if (type == null) {
             throw new IllegalArgumentException("Choose the service.");
         }
@@ -98,10 +100,12 @@ public class ServiceOrderService {
 
     /** Adds a part to an order (UC-02). Returns how many are left in stock. */
     public int addPart(int serviceOrderId, int partId, int quantity) throws SQLException {
+        CurrentUser.checkCanRepairCars();
         return orders.addPart(serviceOrderId, partId, quantity);
     }
 
     public void complete(int serviceOrderId) throws SQLException {
+        CurrentUser.checkCanServeCustomers();
         orders.complete(serviceOrderId);
     }
 }

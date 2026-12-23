@@ -43,6 +43,15 @@
     -fx-padding: 0 0 22px 10px;
 }
 
+.menu-screens { -fx-spacing: 4px; }
+
+.menu .user-name { -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 0 0 0 10px; }
+.menu .user-role { -fx-text-fill: #aab1bc; -fx-font-size: 12px; -fx-padding: 0 0 8px 10px; }
+
+.menu .log-out-button { -fx-background-color: transparent; -fx-border-color: #59616e; -fx-text-fill: #d5d9e0; }
+.menu .log-out-button:hover { -fx-background-color: -dark-hover; }
+.menu .log-out-button:focus-visible { -fx-border-color: white; }
+
 .menu-button {
     -fx-background-color: transparent;
     -fx-background-radius: 6px;
@@ -236,6 +245,11 @@
 .field-hint { -fx-text-fill: -text-soft; -fx-font-size: 12px; }
 .field-label { -fx-text-fill: -text-soft; -fx-font-size: 13px; }
 .form-buttons { -fx-spacing: 8px; -fx-padding: 6px 0 0 0; }
+
+/* ---------- Login ---------- */
+
+.login-card { -fx-padding: 28px; -fx-spacing: 16px; }
+.login-title { -fx-font-size: 26px; -fx-font-weight: bold; }
 
 /* ---------- Tables ---------- */
 

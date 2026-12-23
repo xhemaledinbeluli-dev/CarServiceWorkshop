@@ -27,6 +27,7 @@ public class VehicleService {
 
     /** Saves a new vehicle (id 0) or the changes to an existing one. */
     public void save(Vehicle vehicle) throws SQLException {
+        CurrentUser.checkCanServeCustomers();
         check(vehicle);
         // the table also refuses duplicates, but this gives the user a clear message
         if (vehicles.plateExists(vehicle.getPlateNumber(), vehicle.getVehicleId())) {
@@ -44,6 +45,7 @@ public class VehicleService {
 
     /** A vehicle with service orders is part of the history, so it is never deleted. */
     public void delete(Vehicle vehicle) throws SQLException {
+        CurrentUser.checkCanServeCustomers();
         if (vehicles.hasServiceOrders(vehicle.getVehicleId())) {
             throw new IllegalStateException("The vehicle " + vehicle.getPlateNumber()
                     + " has service orders, so it cannot be deleted. Its history must be kept.");

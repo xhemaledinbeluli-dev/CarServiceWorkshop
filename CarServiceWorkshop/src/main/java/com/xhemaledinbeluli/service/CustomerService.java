@@ -17,6 +17,7 @@ public class CustomerService {
 
     /** Saves a new customer (id 0) or the changes to an existing one. */
     public void save(Customer customer) throws SQLException {
+        CurrentUser.checkCanServeCustomers();
         check(customer);
         // FR-02: the procedures refuse a phone or email that another customer already has
         if (customer.getCustomerId() == 0) {
@@ -28,6 +29,7 @@ public class CustomerService {
 
     /** Returns true if the customer was deleted, false if only deactivated. */
     public boolean delete(int customerId) throws SQLException {
+        CurrentUser.checkCanServeCustomers();
         return repository.delete(customerId);
     }
 
