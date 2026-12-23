@@ -1,6 +1,9 @@
 package com.xhemaledinbeluli.ui;
 
 import com.xhemaledinbeluli.config.DbConnection;
+import com.xhemaledinbeluli.model.Part;
+import com.xhemaledinbeluli.model.ServiceType;
+import com.xhemaledinbeluli.model.StaffMember;
 import com.xhemaledinbeluli.repository.CustomerRepository;
 import com.xhemaledinbeluli.repository.EmployeeRepository;
 import com.xhemaledinbeluli.repository.MakeRepository;
@@ -11,18 +14,23 @@ import com.xhemaledinbeluli.repository.ServiceTypeRepository;
 import com.xhemaledinbeluli.repository.VehicleRepository;
 import com.xhemaledinbeluli.service.CurrentUser;
 import com.xhemaledinbeluli.service.CustomerService;
+import com.xhemaledinbeluli.service.EmployeeService;
 import com.xhemaledinbeluli.service.LoginService;
+import com.xhemaledinbeluli.service.PartService;
 import com.xhemaledinbeluli.service.PaymentService;
 import com.xhemaledinbeluli.service.ServiceOrderService;
+import com.xhemaledinbeluli.service.ServiceTypeService;
 import com.xhemaledinbeluli.service.VehicleService;
 import javafx.application.Application;
 import javafx.application.Platform;
 import javafx.scene.Scene;
+import javafx.scene.control.TableColumn;
 import javafx.scene.layout.Region;
 import javafx.stage.Stage;
 
 import java.sql.Connection;
 import java.sql.SQLException;
+import java.util.function.Predicate;
 
 /** Starts the app: tests the database, shows the login, and then the screens for the role of the employee. */
 public class GarageFlowApp extends Application {
@@ -31,12 +39,17 @@ public class GarageFlowApp extends Application {
     static final String STYLESHEET = GarageFlowApp.class.getResource("/style.css").toExternalForm();
 
     private final EmployeeRepository employees = new EmployeeRepository();
+    private final PartRepository parts = new PartRepository();
+    private final ServiceTypeRepository serviceTypes = new ServiceTypeRepository();
     private final LoginService loginService = new LoginService(employees);
     private final CustomerService customerService = new CustomerService(new CustomerRepository());
     private final VehicleService vehicleService = new VehicleService(new VehicleRepository(), new MakeRepository());
     private final ServiceOrderService orderService = new ServiceOrderService(new ServiceOrderRepository(),
-            new ServiceTypeRepository(), employees, new PartRepository());
+            serviceTypes, employees, parts);
     private final PaymentService paymentService = new PaymentService(new PaymentRepository());
+    private final PartService partService = new PartService(parts);
+    private final ServiceTypeService serviceTypeService = new ServiceTypeService(serviceTypes);
+    private final EmployeeService employeeService = new EmployeeService(employees);
 
     private final Scene scene = new Scene(new Region(), 1240, 720);
 
@@ -87,9 +100,49 @@ public class GarageFlowApp extends Application {
             VehicleHistoryView history = new VehicleHistoryView(vehicleService, orderService);
             mainView.addScreen("Vehicle history", "icon-history", history, history::refresh);
         }
+        if (CurrentUser.isManager()) {
+            addManagerScreens(mainView);
+        }
 
         scene.setRoot(mainView);
         mainView.openFirstScreen();
+    }
+
+    /** The stock, the catalogue and the employees (FR-10, FR-11). */
+    private void addManagerScreens(MainView mainView) {
+        ManagerView<Part> stock = new ManagerView<>("Parts", "+ New part", "Low stock only",
+                partService::findAll, new PartForm(partService));
+        stock.addColumn(Tables.column("Number", Part::partNumber), 110);
+        stock.addColumn(Tables.column("Part", Part::name), 160);
+        stock.addColumn(Tables.column("Price", part -> Formats.money(part.unitPrice())), 90);
+        stock.addColumn(Tables.column("In stock", Part::stockQuantity), 80);
+        stock.addColumnHiddenWithForm(Tables.column("Reorder level", Part::reorderLevel), 115);
+        stock.addColumnHiddenWithForm(Tables.column("To order",
+                part -> part.suggestedOrder() == 0 ? "" : String.valueOf(part.suggestedOrder())), 85);
+        mainView.addScreen("Parts", "icon-parts", stock, stock::refresh);
+
+        ManagerView<ServiceType> services = new ManagerView<>("Services", "+ New service", "Show inactive",
+                serviceTypeService::findAll, new ServiceTypeForm(serviceTypeService));
+        services.addColumn(Tables.column("Service", ServiceType::name), 180);
+        services.addColumn(Tables.column("Price", type -> Formats.money(type.standardPrice())), 100);
+        services.addColumn(Tables.column("Usual hours", type -> type.standardHours().toPlainString()), 95);
+        services.addColumn(activeColumn(ServiceType::active), 100);
+        mainView.addScreen("Services", "icon-services", services, services::refresh);
+
+        ManagerView<StaffMember> staff = new ManagerView<>("Employees", "+ New employee", "Show inactive",
+                employeeService::findAll, new EmployeeForm(employeeService));
+        staff.addColumn(Tables.column("Name", StaffMember::fullName), 130);
+        staff.addColumn(Tables.column("Role", StaffMember::role), 95);
+        staff.addColumnHiddenWithForm(Tables.column("Email", StaffMember::email), 210);
+        staff.addColumnHiddenWithForm(Tables.column("Phone", StaffMember::phone), 135);
+        staff.addColumn(activeColumn(StaffMember::active), 100);
+        mainView.addScreen("Employees", "icon-employees", staff, staff::refresh);
+    }
+
+    private static <R> TableColumn<R, String> activeColumn(Predicate<R> isActive) {
+        TableColumn<R, String> column = Tables.column("Status", row -> isActive.test(row) ? "Active" : "Inactive");
+        column.setCellFactory(cell -> new StatusCell<>());
+        return column;
     }
 
     private static void openOrder(MainView mainView, OrderDetailsView orderDetails, int orderNumber) {

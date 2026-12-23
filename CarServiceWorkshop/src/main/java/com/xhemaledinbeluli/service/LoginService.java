@@ -35,13 +35,17 @@ public class LoginService {
     /** Saves only the hash. The password itself is never saved. */
     public void setPassword(String email, String password) throws SQLException {
         String cleanEmail = Validation.required(email, "Email", 255);
+        checkNewPassword(password);
+        if (!employees.updatePasswordHash(cleanEmail, PasswordHasher.hash(password))) {
+            throw new IllegalArgumentException("No active employee has this email.");
+        }
+    }
+
+    static void checkNewPassword(String password) {
         checkNotEmpty(password);
         if (password.length() < MIN_PASSWORD_LENGTH || password.length() > MAX_PASSWORD_LENGTH) {
             throw new IllegalArgumentException("Password must have " + MIN_PASSWORD_LENGTH
                     + " to " + MAX_PASSWORD_LENGTH + " characters.");
-        }
-        if (!employees.updatePasswordHash(cleanEmail, PasswordHasher.hash(password))) {
-            throw new IllegalArgumentException("No active employee has this email.");
         }
     }
 

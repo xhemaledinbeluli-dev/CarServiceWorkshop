@@ -32,6 +32,11 @@ public final class CurrentUser {
         return get().role() == Role.MECHANIC || get().role() == Role.MANAGER;
     }
 
+    /** Stock, catalogue and employees. */
+    public static boolean isManager() {
+        return get().role() == Role.MANAGER;
+    }
+
     static void checkCanServeCustomers() {
         if (!canServeCustomers()) {
             throw new IllegalStateException("Only an advisor or a manager can do this.");
@@ -41,6 +46,12 @@ public final class CurrentUser {
     static void checkCanRepairCars() {
         if (!canRepairCars()) {
             throw new IllegalStateException("Only a mechanic or a manager can do this.");
+        }
+    }
+
+    static void checkIsManager() {
+        if (!isManager()) {
+            throw new IllegalStateException("Only a manager can do this.");
         }
     }
 

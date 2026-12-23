@@ -100,6 +100,19 @@
     -fx-shape: "M8 0 A8 8 0 1 0 8 16 A8 8 0 1 0 8 0 Z M7 3 H8.6 V8.1 L11.8 10 L11 11.4 L7 9 Z";
 }
 
+/* nut with a round hole */
+.icon-parts { -fx-shape: "M8 0 L15 4 V12 L8 16 L1 12 V4 Z M8 5 A3 3 0 1 0 8 11 A3 3 0 1 0 8 5 Z"; }
+
+/* price list */
+.icon-services {
+    -fx-shape: "M0 2 H3 V5 H0 Z M5 2 H16 V5 H5 Z M0 7 H3 V10 H0 Z M5 7 H16 V10 H5 Z M0 12 H3 V15 H0 Z M5 12 H16 V15 H5 Z";
+}
+
+/* two people */
+.icon-employees {
+    -fx-shape: "M5.5 7 A3 3 0 1 0 5.5 1 A3 3 0 1 0 5.5 7 Z M0 15 C0 10.5 2.5 9 5.5 9 C8.5 9 11 10.5 11 15 Z M11.5 7 A2.5 2.5 0 1 0 11.5 2 A2.5 2.5 0 1 0 11.5 7 Z M12.5 15 H16 C16 11 14.2 9 11.5 9 C12.3 10.5 12.5 12.5 12.5 15 Z";
+}
+
 /* ---------- Every screen ---------- */
 
 .screen { -fx-padding: 24px; }
