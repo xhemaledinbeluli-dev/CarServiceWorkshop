@@ -204,16 +204,19 @@ The hashes in `02_seed.sql` are random, so nobody can log in yet.
 
 ## Step 9. Manager screens (FR-10, FR-11)
 
-- **Low stock:** show `vw_LowStockParts`.
+**Create:** `ui/ManagerView` and `ui/ManagerForm` (shared by the three screens) · `PartForm`, `ServiceTypeForm`, `EmployeeForm` · `service/PartService`, `ServiceTypeService`, `EmployeeService` · `model/StaffMember`
+
+- **Low stock:** a "Low stock only" filter on the parts, with the quantity to order from `vw_LowStockParts`.
 - **Parts, services, employees:** list, add and edit. Use normal SQL with `?`.
 
 **Watch out**
 - To receive parts, **add** the quantity in SQL (`StockQuantity = StockQuantity + ?`). Saving a number read earlier could overwrite a part used in the meantime.
 - Services and employees are never deleted, only deactivated, because old orders point to them. Parts have no `IsActive` column, so do not offer a delete button.
+- The manager cannot change their own role or make themselves inactive, so there is always a manager who can log in.
 
 **Check:** low stock shows 3 parts: clutch kit, water pump and front brake disc. Change a price → old orders keep the old price.
 
-**Commit:** one per screen
+**Commit:** "Add manager screens for parts, services and employees"
 
 ## Step 10. Reports (FR-12)
 
